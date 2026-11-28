@@ -3,6 +3,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "our_driver.h"
+
 //#define SLEEP_TIME_MS 1000 //This variable is replaced by the kconfig.
 
 /* The devicetree node identifier for the "led0" alias. */
@@ -33,6 +35,11 @@ int main(void)
     }
 
     LOG_INF("Hello World! Application started on custom board.");
+
+    if (our_driver_set_inverted(led_sensor, true) < 0) {
+        LOG_ERR("Failed to set LED inversion via custom API");
+        return 0;
+    }
 
     while (1) {
         if (sensor_sample_fetch(led_sensor) < 0) {

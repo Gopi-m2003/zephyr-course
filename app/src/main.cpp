@@ -1,4 +1,5 @@
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
@@ -12,14 +13,39 @@
 
 //#define LED_NODE DT_ALIAS(app_led)  //This is added in the devicetree overlay (app.overlay) file to change the alias to app_led with the help of devicetree.
 
-#define LED_NODE DT_ALIAS(led0) 
+#if !DT_NODE_EXISTS(DT_NODELABEL(our_driver))
+#define LED_NODE DT_ALIAS(led0)
 
 static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED_NODE, gpios);
+#endif
 
 LOG_MODULE_REGISTER(main, LOG_LEVEL_INF);
 
 int main(void)
 {
+#if DT_NODE_EXISTS(DT_NODELABEL(our_driver))
+    const struct device *led_sensor = DEVICE_DT_GET(DT_NODELABEL(our_driver));
+    struct sensor_value val;
+
+    if (!device_is_ready(led_sensor)) {
+        LOG_ERR("LED sensor device not ready");
+        return 0;
+    }
+
+    LOG_INF("Hello World! Application started on custom board.");
+
+    while (1) {
+        if (sensor_sample_fetch(led_sensor) < 0) {
+            return 0;
+        }
+        k_msleep(CONFIG_APP_HEARTBEAT_PERIOD_MS);
+
+        if (sensor_channel_get(led_sensor, SENSOR_CHAN_ALL, &val) < 0) {
+            return 0;
+        }
+        k_msleep(CONFIG_APP_HEARTBEAT_PERIOD_MS);
+    }
+#else
     bool led_state = true;
 
     if (!gpio_is_ready_dt(&led)) return 0;
@@ -39,6 +65,7 @@ int main(void)
         //k_msleep(CONFIG_LED_BLINK_SLEEP_TIME_MS); //New kconfig variable is added for the lecture 4, for the led sleep duration.
         k_msleep(CONFIG_APP_HEARTBEAT_PERIOD_MS);
     }
+#endif
     return 0;
 }
 

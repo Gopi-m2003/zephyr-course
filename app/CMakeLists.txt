@@ -9,3 +9,4 @@ target_sources(app PRIVATE src/main.cpp)
 
 
 add_subdirectory(boards/my_own_board)       #to add the board_init to the app
+add_subdirectory(drivers/our_driver)   #to add the driver_init to the app

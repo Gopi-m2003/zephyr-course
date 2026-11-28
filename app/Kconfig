@@ -73,4 +73,6 @@ config APP_HEARTBEAT_PERIOD_MS
 
 
 
+rsource "drivers/our_driver/Kconfig"
+
 source "Kconfig.zephyr"

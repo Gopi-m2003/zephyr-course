@@ -6,6 +6,7 @@ find_package(Zephyr REQUIRED)
 project(my_zephyr_app)
 
 target_sources(app PRIVATE src/main.cpp)
+target_sources_ifdef(CONFIG_SHELL app PRIVATE src/sensorroot_shell.c)
 
 
 add_subdirectory(boards/my_own_board)       #to add the board_init to the app
